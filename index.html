@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교무실 방문 등록 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #374151;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            width: 100%;
+            max-width: 600px;
+            transition: transform 0.3s ease-in-out;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s ease-in-out;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding-top: 8px;
+        }
+        .radio-group input[type="radio"] {
+            margin-right: 8px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #3b82f6;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .message-box.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .hidden {
+            display: none;
+        }
+        #data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #data-table th, #data-table td {
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            text-align: left;
+        }
+        #data-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+        .tab-button-container {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            transition: color 0.2s, border-bottom-color 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-button.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        #password-gate {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tab-button-container">
+            <button class="tab-button active" onclick="showTab('form')">등록하기</button>
+            <button class="tab-button" onclick="showTab('data')">데이터 확인</button>
+        </div>
+
+        <!-- 등록 폼 -->
+        <div id="form-tab">
+            <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">교무실 방문 등록</h1>
+            <p class="text-center text-gray-500 mb-8">방문 정보를 정확하게 입력해주세요.</p>
+
+            <form id="registration-form">
+                <div class="form-group">
+                    <label for="studentId">학번</label>
+                    <input type="text" id="studentId" name="studentId" placeholder="예: 12345" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentName">이름</label>
+                    <input type="text" id="studentName" name="studentName" placeholder="예: 김민준" required>
+                </div>
+                <div class="form-group">
+                    <label for="teacherName">선생님 성함</label>
+                    <select id="teacherName" name="teacherName" required>
+                        <option value="">선택</option>
+                        <option value="홍길동">홍길동</option>
+                        <option value="홍길순">홍길순</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>과목</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="subject" value="수학" required> 수학
+                        </label>
+                        <label>
+                            <input type="radio" name="subject" value="과학" required> 과학
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="consultation">상담내용 (250자 이내)</label>
+                    <textarea id="consultation" name="consultation" maxlength="250" placeholder="상담 내용을 입력해주세요." required></textarea>
+                </div>
+                <button type="submit">등록</button>
+            </form>
+        </div>
+
+        <!-- 데이터 확인 페이지 -->
+        <div id="data-tab" class="hidden">
+            <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">등록 데이터 확인</h1>
+            <div id="password-gate">
+                <p class="text-center text-gray-600">관리자만 접근할 수 있습니다. 비밀번호를 입력해주세요.</p>
+                <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요" class="w-2/3">
+                <button onclick="checkPassword()">확인</button>
+            </div>
+            
+            <div id="data-view-container" class="overflow-x-auto hidden">
+                <div id="loading-message" class="text-center text-gray-500 mb-4">데이터를 불러오는 중...</div>
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>날짜</th>
+                            <th>학번</th>
+                            <th>이름</th>
+                            <th>선생님</th>
+                            <th>과목</th>
+                            <th>상담 내용</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body">
+                        <!-- 데이터가 여기에 동적으로 추가됩니다 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="message-box" class="message-box"></div>
+
+    <script>
+        // Google Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
+        // Google Apps Script 배포 후 '웹 앱 URL'을 아래 변수에 넣어주세요.
+        const appsScriptUrl = 'https://script.google.com/macros/s/AKfycbwWhDCk07OHI-GxNhGJfv2FHkEWvQWs0J02xPfnPWBZFq5tPD4eQYkZIUCOrGJg0cKy/exec';
+        const correctPassword = 'a1234';
+
+        // 탭 전환 기능
+        function showTab(tabName) {
+            const formTab = document.getElementById('form-tab');
+            const dataTab = document.getElementById('data-tab');
+            const formButton = document.querySelector('.tab-button:nth-child(1)');
+            const dataButton = document.querySelector('.tab-button:nth-child(2)');
+
+            if (tabName === 'form') {
+                formTab.classList.remove('hidden');
+                dataTab.classList.add('hidden');
+                formButton.classList.add('active');
+                dataButton.classList.remove('active');
+            } else {
+                formTab.classList.add('hidden');
+                dataTab.classList.remove('hidden');
+                formButton.classList.remove('active');
+                dataButton.classList.add('active');
+                
+                // 데이터 탭으로 이동 시 비밀번호 게이트 표시
+                document.getElementById('password-gate').classList.remove('hidden');
+                document.getElementById('data-view-container').classList.add('hidden');
+            }
+        }
+
+        // 비밀번호 확인 기능
+        function checkPassword() {
+            const enteredPassword = document.getElementById('adminPassword').value;
+            if (enteredPassword === correctPassword) {
+                document.getElementById('password-gate').classList.add('hidden');
+                document.getElementById('data-view-container').classList.remove('hidden');
+                fetchData(); // 비밀번호가 맞으면 데이터 불러오기
+            } else {
+                showMessage('비밀번호가 올바르지 않습니다.', true);
+                document.getElementById('adminPassword').value = ''; // 입력 필드 초기화
+            }
+        }
+
+        // 메시지 박스 표시 기능
+        function showMessage(text, isError = false) {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = text;
+            messageBox.style.backgroundColor = isError ? 'rgba(220, 38, 38, 0.8)' : 'rgba(0, 0, 0, 0.8)';
+            messageBox.classList.add('show');
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+
+        // 폼 제출 핸들러
+        document.getElementById('registration-form').addEventListener('submit', async function(event) {
+            event.preventDefault(); // 기본 폼 제출 방지
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            const data = {
+                studentId: formData.get('studentId'),
+                studentName: formData.get('studentName'),
+                teacherName: formData.get('teacherName'),
+                subject: formData.get('subject'),
+                consultation: formData.get('consultation')
+            };
+
+            // 필드 유효성 검사
+            if (!data.studentId || !data.studentName || !data.teacherName || !data.subject || !data.consultation) {
+                showMessage('모든 항목을 입력해주세요.', true);
+                return;
+            }
+
+            // Google Apps Script에 데이터 전송
+            try {
+                const response = await fetch(appsScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                showMessage('등록이 완료되었습니다!', false);
+                form.reset(); // 폼 초기화
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('등록 중 오류가 발생했습니다.', true);
+            }
+        });
+
+        // Google Sheets에서 데이터 가져와서 테이블에 표시
+        async function fetchData() {
+            const loadingMessage = document.getElementById('loading-message');
+            const tableBody = document.getElementById('data-table-body');
+            loadingMessage.classList.remove('hidden');
+            tableBody.innerHTML = ''; // 테이블 초기화
+
+            try {
+                const response = await fetch(appsScriptUrl + '?action=get');
+                const result = await response.json();
+                
+                loadingMessage.classList.add('hidden');
+
+                if (result.data && result.data.length > 0) {
+                    result.data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        // 데이터 배열을 순서대로 셀에 삽입
+                        tr.innerHTML = `
+                            <td>${row[0]}</td>
+                            <td>${row[1]}</td>
+                            <td>${row[2]}</td>
+                            <td>${row[3]}</td>
+                            <td>${row[4]}</td>
+                            <td>${row[5]}</td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400">등록된 데이터가 없습니다.</td></tr>';
+                }
+
+            } catch (error) {
+                console.error('데이터를 불러오는 중 오류 발생:', error);
+                loadingMessage.classList.add('hidden');
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-red-500">데이터를 불러올 수 없습니다.</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>
